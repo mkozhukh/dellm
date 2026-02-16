@@ -1,0 +1,24 @@
+{
+  "name": "dellm",
+  "version": "0.1.0",
+  "description": "Remove LLM artifacts and normalize formatting in markdown files",
+  "module": "src/index.ts",
+  "type": "module",
+  "bin": {
+    "dellm": "./src/cli.ts"
+  },
+  "scripts": {
+    "test": "bun test"
+  },
+  "devDependencies": {
+    "@types/bun": "latest"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mkozhukh/dellm.git"
+  },
+  "homepage": "https://github.com/mkozhukh/dellm"
+}
