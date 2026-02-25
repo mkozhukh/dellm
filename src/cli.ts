@@ -65,16 +65,18 @@ async function discoverFiles(path: string): Promise<string[]> {
   return [path];
 }
 
+type FileResult = "modified" | "skipped" | "failed";
+
 interface ProcessResult {
   total: number;
-  processed: number;
+  modified: number;
   failed: number;
 }
 
 async function processFile(
   filePath: string,
   options: { dryRun: boolean; verbose: boolean; noWhitespaceNormalization: boolean }
-): Promise<boolean> {
+): Promise<FileResult> {
   try {
     const file = Bun.file(filePath);
     const content = await file.text();
@@ -86,22 +88,22 @@ async function processFile(
       if (options.verbose) {
         console.log(`[skip] ${filePath} (no changes)`);
       }
-      return true;
+      return "skipped";
     }
 
     if (options.dryRun) {
       console.log(`[dry-run] ${filePath} would be modified`);
-      return true;
+      return "modified";
     }
 
     await Bun.write(filePath, cleaned);
     if (options.verbose) {
       console.log(`[clean] ${filePath}`);
     }
-    return true;
+    return "modified";
   } catch (error) {
     console.error(`[error] ${filePath}: ${error}`);
-    return false;
+    return "failed";
   }
 }
 
@@ -137,23 +139,27 @@ async function main() {
     process.exit(2);
   }
 
-  const results: ProcessResult = { total: allFiles.length, processed: 0, failed: 0 };
+  const results: ProcessResult = { total: allFiles.length, modified: 0, failed: 0 };
 
   for (const file of allFiles) {
-    const success = await processFile(file, {
+    const result = await processFile(file, {
       dryRun: values["dry-run"] ?? false,
       verbose: values.verbose ?? false,
       noWhitespaceNormalization: values["no-whitespace-normalization"] ?? false,
     });
 
-    if (success) {
-      results.processed++;
-    } else {
+    if (result === "modified") {
+      results.modified++;
+    } else if (result === "failed") {
       results.failed++;
     }
   }
 
-  console.log(`Processing complete: ${results.processed}/${results.total} files processed, ${results.failed} failed`);
+  let summary = `${results.total} files found, ${results.modified} modified`;
+  if (results.failed > 0) {
+    summary += `, ${results.failed} failed`;
+  }
+  console.log(summary);
 
   if (results.failed === results.total) {
     process.exit(2);
