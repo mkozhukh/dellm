@@ -1,6 +1,6 @@
 {
   "name": "dellm",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Remove LLM artifacts and normalize formatting in markdown files",
   "module": "src/index.ts",
   "type": "module",

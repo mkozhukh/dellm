@@ -83,6 +83,50 @@ describe("Whitespace Cleanup", () => {
   });
 });
 
+describe("Double-Dash Normalization", () => {
+  test("converts -- to - in regular text", () => {
+    expect(clean("hello -- world")).toBe("hello - world");
+  });
+
+  test("converts -- to - when attached to words", () => {
+    expect(clean("hello--world")).toBe("hello-world");
+  });
+
+  test("converts -- at end of line", () => {
+    expect(clean("important --\nthe takeaway")).toBe("important -\nthe takeaway");
+  });
+
+  test("converts -- at start of line", () => {
+    expect(clean("text\n-- side note")).toBe("text\n- side note");
+  });
+
+  test("does not touch --- (horizontal rule / yaml frontmatter)", () => {
+    expect(clean("---\ntitle: test\n---")).toBe("---\ntitle: test\n---");
+  });
+
+  test("does not touch ---- or longer sequences", () => {
+    expect(clean("--------")).toBe("--------");
+  });
+
+  test("does not touch setext heading underline", () => {
+    expect(clean("Heading\n--")).toBe("Heading\n--");
+  });
+
+  test("does not touch table separators", () => {
+    expect(clean("| a | b |\n|--|--|\n| 1 | 2 |")).toBe("| a | b |\n|--|--|\n| 1 | 2 |");
+  });
+
+  test("preserves -- inside fenced code blocks", () => {
+    const input = "```\nfoo -- bar\n--flag value\n```";
+    expect(clean(input)).toBe("```\nfoo -- bar\n--flag value\n```");
+  });
+
+  test("preserves -- inside inline code", () => {
+    expect(clean("use `--verbose` flag")).toBe("use `--verbose` flag");
+    expect(clean("use `foo -- bar` here")).toBe("use `foo -- bar` here");
+  });
+});
+
 describe("Code Block Preservation", () => {
   test("preserves smart quotes in inline code", () => {
     expect(clean("Use `\u201Cquotes\u201D` here")).toBe('Use `\u201Cquotes\u201D` here');

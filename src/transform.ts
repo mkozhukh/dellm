@@ -91,6 +91,33 @@ function replaceOutsideCodeBlocks(
   return result;
 }
 
+function normalizeDoubleDashes(content: string, blocks: CodeBlock[]): string {
+  const regex = /--(?=[\w \n]|$)/gm;
+  let result = '';
+  let lastIndex = 0;
+  let match;
+
+  while ((match = regex.exec(content)) !== null) {
+    const idx = match.index;
+
+    // Skip inside code blocks
+    if (isInCodeBlock(idx, blocks)) continue;
+
+    // Skip lines that are only dashes (setext headings, horizontal rules)
+    const lineStart = content.lastIndexOf('\n', idx - 1) + 1;
+    const lineEnd = content.indexOf('\n', idx);
+    const line = content.slice(lineStart, lineEnd === -1 ? content.length : lineEnd);
+    if (/^\s*-+\s*$/.test(line)) continue;
+
+    result += content.slice(lastIndex, idx);
+    result += '-';
+    lastIndex = idx + 2;
+  }
+
+  result += content.slice(lastIndex);
+  return result;
+}
+
 function replaceGlobally(content: string, replacements: Record<string, string>): string {
   let result = content;
   for (const [from, to] of Object.entries(replacements)) {
@@ -120,6 +147,11 @@ export function clean(content: string, options: CleanOptions = {}): string {
 
   // Quote and punctuation normalization - only outside code blocks
   result = replaceOutsideCodeBlocks(result, QUOTES_AND_PUNCTUATION, codeBlocks);
+
+  // Double-dash normalization (-- → -)
+  // Recalculate code blocks since prior replacements may have shifted positions
+  const codeBlocksForDashes = findCodeBlocks(result);
+  result = normalizeDoubleDashes(result, codeBlocksForDashes);
 
   // Whitespace cleanup (unless disabled)
   if (!options.noWhitespaceNormalization) {
