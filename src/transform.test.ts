@@ -108,6 +108,13 @@ describe("Double-Dash Normalization", () => {
     expect(clean("--------")).toBe("--------");
   });
 
+  test("does not shorten --- or longer runs inline", () => {
+    expect(clean("text --- text")).toBe("text --- text");
+    expect(clean("text ----- text")).toBe("text ----- text");
+    expect(clean("text ---")).toBe("text ---");
+    expect(clean("--- text")).toBe("--- text");
+  });
+
   test("does not touch setext heading underline", () => {
     expect(clean("Heading\n--")).toBe("Heading\n--");
   });

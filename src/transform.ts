@@ -29,8 +29,10 @@ const DASHES: Record<string, string> = {
 const QUOTES_AND_PUNCTUATION: Record<string, string> = {
   '\u201C': '"',  // Left double quote
   '\u201D': '"',  // Right double quote
+  '\u201E': '"',  // Double low-9 quote (German/Eastern European opening)
   '\u2018': "'",  // Left single quote
   '\u2019': "'",  // Right single quote
+  '\u201A': "'",  // Single low-9 quote (German/Eastern European opening)
   '\u2026': '...', // Ellipsis
   '\u2022': '-',  // Bullet
   '\u2023': '-',  // Triangular bullet
@@ -92,7 +94,7 @@ function replaceOutsideCodeBlocks(
 }
 
 function normalizeDoubleDashes(content: string, blocks: CodeBlock[]): string {
-  const regex = /--(?=[\w \n]|$)/gm;
+  const regex = /(?<!-)--(?!-)(?=[\w \n]|$)/gm;
   let result = '';
   let lastIndex = 0;
   let match;
